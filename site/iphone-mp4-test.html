@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; media-src blob:">
+<title>AI STUDIO 3.0 MP3・MP4生成試験</title>
+<style>
+body{background:#121212;color:#fff;font:1rem/1.6 system-ui;margin:24px;max-width:36rem}
+section{margin:24px 0}
+button,a[download]{display:inline-block;padding:12px;background:#ffd400;color:#161000;border:0;border-radius:8px;font:inherit}
+a{color:#ffe278}button:disabled{opacity:.65}[hidden]{display:none!important}
+video,audio{width:100%;margin-block:8px}
+</style>
+<h1>MP3・MP4生成試験</h1>
+<p>4秒の合成音で、配布版と同じ処理を試します。ログインや素材の選択は不要です。</p>
+<section>
+  <h2>MP3</h2>
+  <button id="mp3-run" type="button">試験用MP3を作る</button>
+  <p id="mp3-status" role="status"></p>
+  <audio id="mp3-preview" controls preload="metadata" hidden></audio>
+  <a id="mp3-save" download="BRIDGE-RADIO-test.mp3" hidden>MP3を保存</a>
+</section>
+<section>
+  <h2>MP4・360p／24fps</h2>
+  <button id="mp4-run" type="button">試験用MP4を作る</button>
+  <p id="mp4-status" role="status"></p>
+  <video id="mp4-preview" controls playsinline preload="metadata" hidden></video>
+  <a id="mp4-save" download="BRIDGE-RADIO-360p-test.mp4" hidden>MP4を保存</a>
+</section>
+<p><a href="./iphone-codecs.html">端末のコーデック診断</a></p>
+<script type="module" src="./preview-media-test.js"></script>
+</html>
