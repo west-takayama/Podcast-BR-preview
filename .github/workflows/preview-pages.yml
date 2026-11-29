@@ -69,6 +69,85 @@ jobs:
           mkdir -p studio/dist/sources
           tar -czf studio/dist/sources/studio-3.0-preview-source.tar.gz corresponding-source
           printf '\nPreview source and relinking instructions: sources/studio-3.0-preview-source.tar.gz\n' >> studio/dist/third-party-notices.txt
+          test -f studio/dist/assets/longVideo-ucBhV5X4.js
+          cat > studio/dist/iphone-mp4-test.html <<'IPHONE_QA'
+          <!doctype html>
+          <html lang="ja">
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; media-src blob:">
+          <title>AI STUDIO 3.0 MP4書き出し試験</title>
+          <style>
+          body{background:#121212;color:#fff;font:1rem/1.6 system-ui;margin:24px;max-width:36rem}
+          button,a{display:inline-block;padding:12px;background:#ffd400;color:#161000;border:0;border-radius:8px;font:inherit}
+          [hidden]{display:none}video{width:100%;margin-block:16px}
+          </style>
+          <h1>MP4の書き出しと保存</h1>
+          <p>合成音と静止画で4秒のMP4を作ります。収録素材、アカウント、制作履歴は使いません。</p>
+          <button id="run" type="button">試験用MP4を作る</button>
+          <p id="status" role="status"></p>
+          <video id="result" controls playsinline preload="metadata" hidden></video>
+          <a id="save" download="BRIDGE-RADIO-360p-test.mp4" hidden>試験用MP4を保存</a>
+          <script type="module">
+          import { generateLongVideo } from './assets/longVideo-ucBhV5X4.js';
+          const button = document.querySelector('#run');
+          const status = document.querySelector('#status');
+          const result = document.querySelector('#result');
+          const save = document.querySelector('#save');
+          function createTone() {
+            const rate = 44100;
+            const length = rate * 4;
+            const wav = new DataView(new ArrayBuffer(44 + length * 2));
+            const label = (offset, text) => {
+              for (let i = 0; i < text.length; i++) wav.setUint8(offset + i, text.charCodeAt(i));
+            };
+            label(0, 'RIFF');
+            wav.setUint32(4, 36 + length * 2, true);
+            label(8, 'WAVEfmt ');
+            wav.setUint32(16, 16, true);
+            wav.setUint16(20, 1, true);
+            wav.setUint16(22, 1, true);
+            wav.setUint32(24, rate, true);
+            wav.setUint32(28, 2 * rate, true);
+            wav.setUint16(32, 2, true);
+            wav.setUint16(34, 16, true);
+            label(36, 'data');
+            wav.setUint32(40, 2 * length, true);
+            for (let i = 0; i < length; i++) {
+              const fade = Math.min(1, i / 900, (length - 1 - i) / 900);
+              wav.setInt16(44 + 2 * i, 3000 * fade * Math.sin(2 * Math.PI * 440 * i / rate), true);
+            }
+            return new File([wav.buffer], 'preview-test.wav', {type: 'audio/wav'});
+          }
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+            status.textContent = '書き出し中…';
+            let generated;
+            try {
+              generated = await generateLongVideo({
+                file: createTone(), title: '書き出し試験', number: 'TEST', height: 360,
+                signal: new AbortController().signal,
+                onProgress: progress => { status.textContent = '書き出し中… ' + Math.round(progress * 100) + '%'; },
+              });
+              const blob = new Blob([await generated.file.arrayBuffer()], {type: 'video/mp4'});
+              const url = URL.createObjectURL(blob);
+              result.src = url;
+              result.hidden = false;
+              save.href = url;
+              save.hidden = false;
+              status.textContent = 'MP4生成成功 · 360p · ' + generated.duration.toFixed(2) + '秒';
+            } catch (error) {
+              status.textContent = 'MP4生成失敗 · ' + (error?.name ?? 'Error') + ' · ' + (error?.message ?? '');
+              button.disabled = false;
+            } finally {
+              if (generated) {
+                await navigator.storage.getDirectory().then(dir => dir.removeEntry(generated.file.name)).catch(() => {});
+              }
+            }
+          });
+          </script>
+          </html>
+          IPHONE_QA
           test -f studio/dist/assets/encoder.worker-Czp3g2-q.js
           node studio/scripts/check-public-build.mjs studio/dist
       - uses: actions/upload-pages-artifact@v5.0.0
