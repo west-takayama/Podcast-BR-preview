@@ -1,0 +1,1 @@
+const e={short:{width:360,height:640,fps:15,bitrate:45e4},feature:{width:640,height:360,fps:15,bitrate:18e4}},h={short:{width:720,height:1280,fps:30,bitrate:65e4},feature:{...e.feature,fps:24}},s=t=>t==="sns"?h.short.height:t===360?e.short.height:t===720?1280:1920;export{h as a,e as r,s};

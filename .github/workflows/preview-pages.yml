@@ -1,6 +1,13 @@
-name: Deploy AI STUDIO 3.0 preview
+name: Deploy A05-SHORT-R4 verification page
+# Time-limited staging page (CEO decision A00-DEC-20261213-04). Run with "stopped" to take it down.
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "staging = publish the verification page; stopped = replace it with a stop notice"
+        type: choice
+        options: [staging, stopped]
+        default: staging
 permissions:
   contents: read
 concurrency:
@@ -11,14 +18,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify the 44 unmodified CI files
+      - name: Check the staging site
+        if: inputs.mode == 'staging'
         working-directory: site
         run: |
-          test "$(wc -l < ../app.sha256)" -eq 44
-          sha256sum -c ../app.sha256
+          sha256sum -c ../site.sha256 --quiet
+          ! grep -rqE '14tBUxITSF8mdAx5eAtBqZvGeKbSq-oqu|1DULFq2icNQ0WPKk9Vq0ju0inH0QhZeCq' .
+          grep -rq 14gPMP3R1-Ry0F15qF7B0hVTYAMKWZTtQ assets
+          grep -rq 1wnWXZQJ0QWEPTI4uoHEZgCc3ESHS1G9o assets
+          grep -q 'name="robots" content="noindex' index.html
+      - name: Choose the published folder
+        run: echo "SITE=$([ '${{ inputs.mode }}' = staging ] && echo site || echo stage/stopped)" >> "$GITHUB_ENV"
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
-          path: site
+          path: ${{ env.SITE }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
