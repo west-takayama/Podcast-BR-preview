@@ -11,6 +11,8 @@ rmSync(site, { recursive: true, force: true });
 cpSync(build, site, { recursive: true });
 copyFileSync(new URL("./sw.js", import.meta.url), join(site, "sw.js"));
 copyFileSync(new URL("./stopped/index.html", import.meta.url), join(site, "expired.html"));
+// A mistyped path inside this site (e.g. text pasted after the URL) lands on the verification page.
+copyFileSync(new URL("./404.html", import.meta.url), join(site, "404.html"));
 writeFileSync(join(site, "robots.txt"), "User-agent: *\nDisallow: /\n");
 writeFileSync(join(site, "preview-revision.txt"), `${label ? label + " " : ""}${revision}\n`);
 const until = new Date(expires).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", dateStyle: "short", timeStyle: "short" });
