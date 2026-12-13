@@ -1,6 +1,6 @@
 # Podcast-BR-preview
 
-Time-limited verification page for BRIDGE RADIO STUDIO (A05-SHORT-R4, CEO decision A00-DEC-20261213-04).
+Time-limited verification page for BRIDGE RADIO STUDIO (A05-SHORT-R4/R5, CEO decisions A00-DEC-20261213-04 and -05).
 This repository's Pages site is separate from the production site of west-takayama/Podcast-BR.
 
 - `site/`: Podcast-BR build at the revision in `site/preview-revision.txt`, built with
